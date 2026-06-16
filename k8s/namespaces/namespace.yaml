@@ -1,0 +1,17 @@
+# ============================================================
+# NAMESPACE
+# ============================================================
+# A Namespace is like a virtual cluster inside your Kubernetes
+# cluster. It isolates resources (pods, services, etc.) so
+# different teams or apps don't interfere with each other.
+#
+# Think of it as a "folder" that groups related resources.
+# ============================================================
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo                      # Name of the namespace
+  labels:
+    app.kubernetes.io/name: demo   # Labels for identification
+    purpose: learning

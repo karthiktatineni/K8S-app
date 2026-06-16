@@ -1,0 +1,107 @@
+# ============================================================
+# DEPLOYMENT
+# ============================================================
+# A Deployment is the CORE workload resource in Kubernetes.
+# It manages a set of identical Pods and ensures the desired
+# number of replicas are running at all times.
+#
+# KEY FEATURES:
+#   - Rolling updates (zero-downtime deployments)
+#   - Rollback to previous versions
+#   - Self-healing (restarts crashed pods automatically)
+#   - Scaling (increase/decrease replicas)
+#
+# HIERARCHY:
+#   Deployment → manages → ReplicaSet → manages → Pods
+# ============================================================
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app
+  namespace: demo
+  labels:
+    app: demo-app
+    version: v1
+spec:
+  replicas: 3                      # Run 3 identical copies of the pod
+  
+  # Selector tells the Deployment which Pods it owns
+  selector:
+    matchLabels:
+      app: demo-app                # Must match template labels below
+  
+  # Strategy for updating pods
+  strategy:
+    type: RollingUpdate            # Gradually replace old pods with new ones
+    rollingUpdate:
+      maxSurge: 1                  # Max 1 extra pod during update
+      maxUnavailable: 0            # Never have fewer pods than desired
+  
+  # Pod template — blueprint for creating pods
+  template:
+    metadata:
+      labels:
+        app: demo-app              # Must match selector above
+        version: v1
+    spec:
+      serviceAccountName: demo-app-sa
+      containers:
+        - name: demo-app
+          image: k8s-demo-app:1.0.0   # Docker image to run
+          
+          ports:
+            - containerPort: 3000      # Port the app listens on
+              protocol: TCP
+          
+          # ---- Environment Variables from ConfigMap ----
+          envFrom:
+            - configMapRef:
+                name: demo-app-config  # Inject all keys from ConfigMap
+
+          # ---- Environment Variables from Secret ----
+          env:
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: demo-app-secret
+                  key: DB_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: demo-app-secret
+                  key: DB_PASSWORD
+          
+          # ---- Resource Limits ----
+          # Requests = guaranteed resources; Limits = maximum allowed
+          resources:
+            requests:
+              cpu: "100m"            # 100 millicores = 0.1 CPU
+              memory: "128Mi"        # 128 Mebibytes
+            limits:
+              cpu: "250m"            # 250 millicores = 0.25 CPU
+              memory: "256Mi"        # 256 Mebibytes
+          
+          # ---- Liveness Probe ----
+          # "Is the container alive?" If it fails, K8s restarts the container.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            initialDelaySeconds: 10   # Wait 10s before first check
+            periodSeconds: 15         # Check every 15 seconds
+            failureThreshold: 3       # Restart after 3 consecutive failures
+          
+          # ---- Readiness Probe ----
+          # "Is the container ready to serve traffic?" If it fails,
+          # the pod is removed from the Service's endpoint list.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+      
+      # Graceful shutdown — give the app 30s to finish requests
+      terminationGracePeriodSeconds: 30

@@ -1,0 +1,115 @@
+# ============================================================
+# STATEFULSET — for Databases and Stateful Applications
+# ============================================================
+# A StatefulSet is like a Deployment but for STATEFUL apps
+# (databases, caches, message queues). It provides:
+#
+#   1. Stable, unique pod names (db-0, db-1, db-2 — not random)
+#   2. Stable network identity (each pod gets its own DNS name)
+#   3. Ordered deployment & scaling (db-0 before db-1 before db-2)
+#   4. Persistent storage per pod (each pod gets its own PVC)
+#
+# USE CASES:
+#   - Databases (PostgreSQL, MySQL, MongoDB)
+#   - Distributed systems (Kafka, ZooKeeper, Elasticsearch)
+#   - Any app that needs stable identity or persistent data
+# ============================================================
+
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: demo-db
+  namespace: demo
+  labels:
+    app: demo-db
+spec:
+  serviceName: demo-db-headless   # Required: headless Service for DNS
+  replicas: 1                     # Single database instance
+  
+  selector:
+    matchLabels:
+      app: demo-db
+  
+  template:
+    metadata:
+      labels:
+        app: demo-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          
+          ports:
+            - containerPort: 5432
+              name: postgres
+          
+          env:
+            - name: POSTGRES_DB
+              value: "demodb"
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: demo-app-secret
+                  key: DB_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: demo-app-secret
+                  key: DB_PASSWORD
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          
+          # Mount persistent storage
+          volumeMounts:
+            - name: db-storage
+              mountPath: /var/lib/postgresql/data
+          
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+      
+      volumes:
+        - name: db-storage
+          persistentVolumeClaim:
+            claimName: db-data-pvc
+
+---
+# Headless Service for StatefulSet DNS
+# Each pod gets a DNS name: demo-db-0.demo-db-headless.demo.svc.cluster.local
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-db-headless
+  namespace: demo
+  labels:
+    app: demo-db
+spec:
+  clusterIP: None                  # "None" makes it headless
+  selector:
+    app: demo-db
+  ports:
+    - port: 5432
+      targetPort: 5432
+      name: postgres
+
+---
+# Regular Service for the database (for app to connect)
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-db-service
+  namespace: demo
+  labels:
+    app: demo-db
+spec:
+  type: ClusterIP
+  selector:
+    app: demo-db
+  ports:
+    - port: 5432
+      targetPort: 5432
+      name: postgres

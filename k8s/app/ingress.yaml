@@ -1,0 +1,39 @@
+# ============================================================
+# INGRESS
+# ============================================================
+# An Ingress manages external HTTP/HTTPS access to Services.
+# It provides:
+#   - URL-based routing (e.g., /api → api-service)
+#   - Host-based routing (e.g., app.example.com → app-service)
+#   - TLS/SSL termination
+#   - Load balancing
+#
+# REQUIRES: An Ingress Controller (e.g., NGINX Ingress, Traefik)
+# must be installed in the cluster for Ingress resources to work.
+#
+# Think of Ingress as the "front door" to your cluster.
+# ============================================================
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: demo-app-ingress
+  namespace: demo
+  labels:
+    app: demo-app
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx           # Which Ingress Controller to use
+
+  rules:
+    - host: demo.local              # Domain name for routing
+      http:
+        paths:
+          - path: /
+            pathType: Prefix        # Match all paths starting with /
+            backend:
+              service:
+                name: demo-app-service   # Route to this Service
+                port:
+                  number: 80

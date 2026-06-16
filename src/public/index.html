@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kubernetes Visualizer</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Kubernetes Visualizer</h1>
+            <p>Monitor and stress test your pod scaling in real-time.</p>
+        </header>
+
+        <div class="dashboard">
+            <!-- Control Panel -->
+            <section class="panel control-panel">
+                <h2>Load Generator</h2>
+                <div class="stress-controls">
+                    <button id="start-btn" class="btn primary">Start Stress Test</button>
+                    <button id="stop-btn" class="btn secondary" disabled>Stop</button>
+                </div>
+                <div class="status-indicator">
+                    <span id="load-status" class="status idle">Idle</span>
+                </div>
+            </section>
+
+            <!-- HPA Metrics -->
+            <section class="panel hpa-panel">
+                <h2>HPA Metrics</h2>
+                <div class="metrics-grid" id="hpa-metrics">
+                    <div class="metric">
+                        <span class="label">CPU Usage</span>
+                        <span class="value" id="cpu-value">-- / --</span>
+                    </div>
+                    <div class="metric">
+                        <span class="label">Replicas</span>
+                        <span class="value" id="replicas-value">-- / --</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Pod Grid -->
+        <section class="panel pod-panel">
+            <div class="panel-header">
+                <h2>Running Pods</h2>
+                <span class="pod-count" id="pod-count">0 Pods</span>
+            </div>
+            <div class="pod-grid" id="pod-grid">
+                <!-- Pods will be injected here -->
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

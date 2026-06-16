@@ -1,0 +1,40 @@
+# ============================================================
+# SERVICE (ClusterIP)
+# ============================================================
+# A Service provides a stable network endpoint for a set of
+# Pods. Since Pods are ephemeral (they can be created/destroyed
+# at any time), their IP addresses change constantly. A Service
+# gives you a single, stable IP and DNS name.
+#
+# TYPES OF SERVICES:
+#   ClusterIP   — Internal only (default). Other pods in the
+#                  cluster can reach it, but not the outside world.
+#   NodePort    — Exposes on every node's IP at a static port
+#                  (range 30000-32767).
+#   LoadBalancer — Provisions a cloud load balancer (AWS ELB,
+#                  GCP LB, etc.) for external access.
+#
+# HOW IT WORKS:
+#   Service uses label selectors to find matching Pods and
+#   load-balances traffic across them.
+# ============================================================
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-app-service
+  namespace: demo
+  labels:
+    app: demo-app
+spec:
+  type: ClusterIP                  # Internal-only access
+  
+  # The Service routes traffic to Pods matching these labels
+  selector:
+    app: demo-app                  # Must match Deployment pod labels
+  
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80                     # Port the Service listens on
+      targetPort: 3000             # Port on the Pod to forward to

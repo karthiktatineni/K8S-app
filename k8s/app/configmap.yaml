@@ -1,0 +1,24 @@
+# ============================================================
+# CONFIGMAP
+# ============================================================
+# A ConfigMap stores non-sensitive configuration data as
+# key-value pairs. Pods can consume ConfigMaps as environment
+# variables, command-line args, or config files in a volume.
+#
+# WHY? — It decouples configuration from the container image.
+# You can change config without rebuilding your Docker image!
+# ============================================================
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: demo-app-config
+  namespace: demo                  # Must match the namespace
+  labels:
+    app: demo-app
+data:
+  # These key-value pairs become environment variables in the pod
+  APP_NAME: "k8s-demo-app"
+  APP_VERSION: "1.0.0"
+  NODE_ENV: "production"
+  LOG_LEVEL: "info"

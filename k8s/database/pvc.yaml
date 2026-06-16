@@ -1,0 +1,30 @@
+# ============================================================
+# PERSISTENTVOLUMECLAIM (PVC)
+# ============================================================
+# A PVC is a request for storage. Kubernetes dynamically
+# provisions a PersistentVolume (PV) to fulfill the claim.
+#
+# WHY? — Pod storage is ephemeral. When a pod dies, its data
+# is lost. PVCs provide persistent, durable storage that
+# survives pod restarts and rescheduling.
+#
+# STORAGE CLASSES:
+#   - standard   : Basic HDD storage
+#   - fast / ssd : SSD-backed storage
+#   - Each cloud provider has its own classes (gp2, pd-ssd, etc.)
+# ============================================================
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-data-pvc
+  namespace: demo
+  labels:
+    app: demo-db
+spec:
+  accessModes:
+    - ReadWriteOnce               # Can be mounted read-write by ONE node
+  resources:
+    requests:
+      storage: 1Gi                # Request 1 GiB of storage
+  # storageClassName: standard    # Uncomment to specify a StorageClass

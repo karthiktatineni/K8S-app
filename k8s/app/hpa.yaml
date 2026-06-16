@@ -1,0 +1,52 @@
+# ============================================================
+# HORIZONTAL POD AUTOSCALER (HPA)
+# ============================================================
+# An HPA automatically scales the number of pod replicas based
+# on observed CPU/memory utilization or custom metrics.
+#
+# HOW IT WORKS:
+#   1. HPA monitors metrics every 15 seconds (default)
+#   2. If avg CPU > target → scale UP (add more pods)
+#   3. If avg CPU < target → scale DOWN (remove pods)
+#
+# REQUIRES: Metrics Server must be installed in the cluster.
+#   kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/...
+# ============================================================
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: demo-app-hpa
+  namespace: demo
+  labels:
+    app: demo-app
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: demo-app                 # Which Deployment to scale
+  
+  minReplicas: 3                   # Never go below 3 pods
+  maxReplicas: 10                  # Never exceed 10 pods
+  
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 15  # Scale down quickly after load drops (demo purposes)
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 15
+  
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70   # Scale up if avg CPU > 70%
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80   # Scale up if avg memory > 80%

@@ -1,0 +1,35 @@
+# ============================================================
+# NODEPORT SERVICE
+# ============================================================
+# A NodePort Service exposes the application on EVERY node's
+# IP address at a specific port (30000-32767). This is the
+# simplest way to get external access without a load balancer.
+#
+# Access pattern:
+#   http://<any-node-ip>:30080
+#
+# WHEN TO USE:
+#   - Local development (Minikube, Kind, Docker Desktop)
+#   - Quick testing without cloud load balancers
+#   - Not recommended for production (use LoadBalancer or Ingress)
+# ============================================================
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-app-nodeport
+  namespace: demo
+  labels:
+    app: demo-app
+spec:
+  type: NodePort
+
+  selector:
+    app: demo-app
+
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80                     # Service port (internal)
+      targetPort: 3000             # Pod port
+      nodePort: 30080              # External port on every node
